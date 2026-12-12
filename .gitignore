@@ -1,0 +1,16 @@
+# Wi-Fi şifresi, API anahtarı gibi gizli bilgiler
+secrets.h
+
+# Arduino / PlatformIO derleme çıktıları
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+
+# Editör ve sistem dosyaları
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
