@@ -50,14 +50,14 @@ Bu projede yol kenarına yerleştirilen sensörlerle öndeki aracın hızı, kar
 - **Uçta karar (Edge Computing):** Hız ölçümü, kimlik eşleştirme ve kinematik / çarpışma süresi (TTC) hesapları yol kenarı biriminde (RSU) yapılır; karar internet gecikmesine bağlı değildir.
 - **Dört katmanlı güvenlik kontrolü:** Acil durum yasağı, bölge doluluğu, hız farkı ve viraj sınırı, karşı şerit ve çarpışma süresi aynı anda değerlendirilir; reddedilen kararda bütün ret nedenleri bildirilir.
 - **Güvenli arıza (fail-safe):** Bağlantı koptuğunda, RSU kapandığında ya da donduğunda ambulanstaki birim (OBU) her zaman **KIRMIZI**'ya geçer.
-- **İnternet üzerinden yönetim:** Mobil uygulama ile canlı izleme, acil sollama yasağı, güvenlik katsayısı ve konvoy limiti ayarı, sayaç sıfırlama ve sesli "Sollayabilirsin" uyarısı.
+- **İnternet üzerinden yönetim:** Mobil uygulama ile canlı izleme, acil sollama yasağı, güvenlik katsayısı ve konvoy limiti ayarı, sayaç sıfırlama ve sesli uyarı.
 - **Bulutta karar geçmişi:** Karar değişiklikleri zaman damgası ve ret nedeniyle Google Firebase Realtime Database'e kaydedilir.
 
 ---
 
 ## Nasıl çalışır?
 
-![Genel sistem mimarisi](docs/gorseller/sistem_mimarisi.png)
+![Genel sistem mimarisi](diyagramlar/Sistem_Mimarisi.png)
 
 1. Ambulansın ön tamponu altındaki mıknatıs, yol kenarındaki **Hall-Effect** sensörden geçerken ambulans tanınır.
 2. Ambulans **IR-1** ve **IR-2** kızılötesi hız kapılarından geçer; iki sensör arasındaki süreden gerçek hızı ölçülür. Öndeki aracın hızı da aynı kapılarla ölçülür.
@@ -120,7 +120,7 @@ IR-3 ve IR-4 sensörleri arasında gözlenen optik etkileşim nedeniyle IR-3, 85
 
 ## Mobil uygulama
 
-MIT App Inventor 2 ile geliştirilen uygulama, MQTT kanallarına abone olarak canlı hız, çarpışma süresi, araç sayacı, ret nedeni ve istatistikleri gösterir. Uygulamadan acil sollama yasağı açılabilir, güvenlik katsayısı ve konvoy limiti değiştirilebilir, sayaçlar sıfırlanabilir. Sollama izni yeşile döndüğünde sürücüye sesli olarak "Sollayabilirsin" denir.
+MIT App Inventor 2 ile geliştirilen uygulama, MQTT kanallarına abone olarak canlı hız, çarpışma süresi, araç sayacı, ret nedeni ve istatistikleri gösterir. Uygulamadan acil sollama yasağı açılabilir, güvenlik katsayısı ve konvoy limiti değiştirilebilir, sayaçlar sıfırlanabilir. Sollama izni yeşile döndüğünde sürücüye sesli olarak haber verir.
 
 | Sollama uygun | Sollama yok (bölge dolu) |
 |---|---|
@@ -175,7 +175,7 @@ Birimler halka açık MQTT sunucusu `broker.emqx.io:1883` üzerinden, `bsm313_ak
 
 | RSU (ESP32 DevKit V1) | OBU (NodeMCU ESP8266 ve güç katmanı) |
 |---|---|
-| ![RSU devre şeması](docs/gorseller/rsu_devre_semasi.png) | ![OBU devre şeması](docs/gorseller/obu_devre_semasi.png) |
+| ![RSU devre şeması](diyagramlar/rsu_devre_semasi.png) | ![OBU devre şeması](diyagramlar/OBU_Devre_Semasi.png) |
 
 RSU, 5V 2A USB Type-C ile beslenir ve bütün sensörleri 3,3V hattından okur. OBU, taşınabilirlik için 18650 pil → TP4056 şarj modülü → güç anahtarı → MT3608 (5V) → 470 µF kondansatör → NodeMCU zinciriyle beslenir.
 
@@ -185,11 +185,11 @@ RSU, 5V 2A USB Type-C ile beslenir ve bütün sensörleri 3,3V hattından okur. 
 
 | Kullanım durumu | Sıra (sequence) |
 |---|---|
-| ![Kullanım durumu diyagramı](docs/gorseller/kullanim_durumu_diyagrami.png) | ![Sıra diyagramı](docs/gorseller/sira_diyagrami.png) |
+| ![Kullanım durumu diyagramı](diyagramlar/Use_Case.png) | ![Sıra diyagramı](diyagramlar/Sequence.png) |
 
 | Etkinlik (karar motoru) | Durum makineleri |
 |---|---|
-| ![Etkinlik diyagramı](docs/gorseller/etkinlik_diyagrami.png) | ![Durum diyagramları](docs/gorseller/durum_diyagramlari.png) |
+| ![Etkinlik diyagramı](diyagramlar/Activity.png) | ![Durum diyagramları](diyagramlar/State.png) |
 
 ---
 
@@ -199,7 +199,7 @@ Sistem beş senaryoda uçtan uca test edilmiştir. Her senaryoda RSU seri monit�
 
 | No | Senaryo | Beklenen karar | Durum |
 |---|---|---|---|
-| 1 | Boş yol ve uygun hız | YEŞİL ve sesli "Sollayabilirsin" | Başarılı |
+| 1 | Boş yol ve uygun hız | YEŞİL ve sesli haber| Başarılı |
 | 2 | Önde yavaş araç ve ambulans, karşı şerit boş | Hız ve viraj uygunsa YEŞİL, değilse KIRMIZI | Başarılı |
 | 3 | Karşı şeritten araç gelişi (IR-5 → IR-4) | `KARSI_ARAC_TEHLIKESI` ile KIRMIZI, geçişten sonra YEŞİL | Başarılı |
 | 4 | Sağ şeritte 3 araç (bölge dolu) | `KONVOY_DOLU` ile KIRMIZI, IR-3 sonrası YEŞİL | Başarılı |
@@ -224,13 +224,13 @@ Ayrıntılı malzeme listesi için: [06_Maliyet_Analizi.pdf](docs/06_Maliyet_Ana
 
 Sistem, mevcut ambulans filolarına sonradan takılabilen düşük maliyetli bir "Güvenli Sollama Destek Sistemi" ve bulut izleme hizmeti olarak ticarileştirilebilir. Hedef kitle 112 Acil Sağlık ekipleri, özel ambulans şirketleri, Sağlık Bakanlığı, Karayolları Genel Müdürlüğü ve belediyelerdir.
 
-![İş modeli kanvası](docs/gorseller/is_modeli_kanvasi.png)
+![İş modeli kanvası](diyagramlar/Is_Modeli_Kanvasi.png)
 
 Tek bir RSU günde yaklaşık 112.800 mesaj üretir. 5.000 RSU'luk ulusal ölçekte bu, yılda yaklaşık 50,8 TB ham veri demektir. Güvenlik kritik karar her zaman uçta verilir; büyük veri katmanı kayıt, izleme ve analiz için önerilen yedi katmanlı Kappa mimarisiyle çalışır. Sistem kamera görüntüsü, plaka ya da sürücü kimliği toplamaz; yalnızca anonim hız ve şerit geçiş olaylarını işler (6698 sayılı KVKK).
 
 | Ölçeklere göre yıllık veri hacmi | Önerilen Kappa mimarisi |
 |---|---|
-| ![Veri hacmi](docs/gorseller/veri_hacmi_olcekleri.png) | ![Kappa mimarisi](docs/gorseller/kappa_mimarisi.png) |
+| ![Veri hacmi](docs/gorseller/veri_hacmi_olcekleri.png) | ![Kappa mimarisi](diyagramlar/Buyuk_Veri_Mimarisi.png) |
 
 ---
 
@@ -239,6 +239,7 @@ Tek bir RSU günde yaklaşık 112.800 mesaj üretir. 5.000 RSU'luk ulusal ölçe
 ```text
 .
 ├── devre/        Elektronik devre şemaları
+├── diyagramlar/  UML, mimari, iş modeli ve devre diyagramları
 ├── docs/         Proje raporunun bölümleri (PDF) ve README görselleri
 │   └── gorseller/
 ├── kod/          RSU (ESP32) ve OBU (NodeMCU) gömülü yazılımları, mobil uygulama
