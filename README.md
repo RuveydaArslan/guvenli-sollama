@@ -173,11 +173,9 @@ Birimler halka açık MQTT sunucusu `broker.emqx.io:1883` üzerinden, `bsm313_ak
 
 ## Devre şemaları
 
-| RSU (ESP32 DevKit V1) | OBU (NodeMCU ESP8266 ve güç katmanı) |
-|---|---|
-| ![RSU devre şeması](diyagramlar/rsu_devre_semasi.png) | ![OBU devre şeması](diyagramlar/OBU_Devre_Semasi.png) |
-
 RSU, 5V 2A USB Type-C ile beslenir ve bütün sensörleri 3,3V hattından okur. OBU, taşınabilirlik için 18650 pil → TP4056 şarj modülü → güç anahtarı → MT3608 (5V) → 470 µF kondansatör → NodeMCU zinciriyle beslenir.
+
+Devre şemaları ve ayrıntılar için: [devre/README.md](devre/README.md)
 
 ---
 
